@@ -1,10 +1,23 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 
-const api = axios.create({
-  baseURL: "http://localhost:3000/api",
+const axiosInstance = axios.create({
+  baseURL: "https://netok.co:3001/api", // tu baseURL actual
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export default api;
+// Interceptor para enviar token desde localStorage
+axiosInstance.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const token = localStorage.getItem("auth_token"); // tu key
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+export default axiosInstance;

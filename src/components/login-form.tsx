@@ -12,31 +12,38 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-import { useUsers } from "@/components/users/hook";
+import { useAuth } from "@/hooks/login"
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
-  const { users, loading } = useUsers();
+  const { login, loading } = useAuth();
+
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState(""); // opcional si quieres validar
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const userExists = users.find((u) => u.email === email);
+    try {
+      setError("");
 
-    if (userExists) {
-      // Redirigir a /inicio
+      await login({ email, password });
+
       navigate("/inicio");
-    } else {
-      setError("Correo no registrado");
+    } catch (err: any) {
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Error al iniciar sesión";
+
+      setError(msg);
     }
   };
 
@@ -45,14 +52,12 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">¡Hola de nuevo!</CardTitle>
-          <CardDescription>
-            Ingresar con tú cuenta de Google o Apple
-          </CardDescription>
+          <CardDescription>Ingresar con tu cuenta</CardDescription>
         </CardHeader>
+
         <CardContent>
           <form onSubmit={handleLogin}>
             <FieldGroup>
-
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
@@ -75,6 +80,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                     ¿Olvidaste tu contraseña?
                   </a>
                 </div>
+
                 <Input
                   id="password"
                   type="password"
@@ -86,7 +92,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
               <Field>
                 <Button type="submit" disabled={loading}>
-                  Login
+                  {loading ? "Cargando..." : "Login"}
                 </Button>
 
                 {error && (
@@ -94,7 +100,6 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                     {error}
                   </FieldDescription>
                 )}
-
               </Field>
             </FieldGroup>
           </form>
@@ -102,8 +107,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       </Card>
 
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
+        Al continuar aceptas nuestros <a href="#">Términos</a> y{" "}
+        <a href="#">Políticas</a>.
       </FieldDescription>
     </div>
   );

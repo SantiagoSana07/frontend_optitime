@@ -132,9 +132,10 @@ export default function Home() {
                     dataKey="value"
                     label
                   >
-                    {taskStats.map((entry, index) => (
+                    {taskStats.map((_, index) => (
                       <Cell key={index} fill={COLORS[index]} />
                     ))}
+
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>

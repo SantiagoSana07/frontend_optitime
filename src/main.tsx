@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 // Componentes
 import Login from './pages/login/login'
-import Dashboard from './pages/dashboard/dashboard'
 
 //import de las páginas
 import Home from './components/home/home'

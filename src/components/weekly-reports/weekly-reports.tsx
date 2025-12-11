@@ -36,7 +36,6 @@ export function ConfigWeeklyReports() {
   const {
     reports,
     loading,
-    error,
     createReport,
     updateReport,
     deleteReport,
@@ -158,10 +157,7 @@ export function ConfigWeeklyReports() {
           </CardContent>
         </Card>
 
-        {/* Error */}
-        {error && (
-          <p className="text-red-500 text-center">{error}</p>
-        )}
+
 
         {/* Tabla de reportes */}
         <Card>
